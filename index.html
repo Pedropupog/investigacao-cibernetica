@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investigação Cibernética | Caso TechNova</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554 0%, #020617 45%, #000 100%);
+      color: #e5e7eb;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 197, 94, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 197, 94, 0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, 94%);
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #86efac;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .score {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      min-height: 70vh;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+      padding: 28px;
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: 0.95;
+      margin: 16px 0;
+      color: #fff;
+      letter-spacing: -0.05em;
+    }
+
+    h2 {
+      font-size: 28px;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .green {
+      color: #22c55e;
+    }
+
+    .danger {
+      color: #f87171;
+    }
+
+    .muted {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 0;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #03130a;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, filter .2s ease, opacity .2s ease;
+      font-size: 15px;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+    }
+
+    .input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: rgba(2, 6, 23, 0.7);
+      color: #fff;
+      outline: none;
+      margin: 10px 0 16px;
+      font-size: 15px;
+    }
+
+    .input:focus {
+      border-color: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1);
+    }
+
+    .terminal {
+      min-height: 360px;
+      background: #020617;
+      border: 1px solid rgba(34, 197, 94, 0.36);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .terminal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 50%, rgba(34, 197, 94, 0.04) 50%);
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    .terminal-line {
+      color: #86efac;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      margin-bottom: 9px;
+    }
+
+    .hidden { display: none !important; }
+
+    .dashboard {
+      display: none;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #475569;
+      flex-shrink: 0;
+    }
+
+    .status-dot.done { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .card {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.48);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 120px;
+    }
+
+    .card strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 10px 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .option:hover {
+      border-color: rgba(34, 197, 94, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .option.correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .option.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .clue {
+      margin-top: 16px;
+      border-left: 4px solid #22c55e;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .warning {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .evidence-list {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .evidence {
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.5);
+      border-radius: 14px;
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .select-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.8);
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.5);
+    }
+
+    .progress {
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #86efac);
+      transition: width .3s ease;
+    }
+
+    @media (max-width: 880px) {
+      .hero, .dashboard { grid-template-columns: 1fr; }
+      .cards-grid, .select-row { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="badge">⚠️ Acesso não autorizado detectado</div>
+      <div class="score">Pontuação: <span id="score">0</span></div>
+    </div>
+
+    <section id="startScreen" class="hero">
+      <div>
+        <div class="badge">Semana do TI</div>
+        <h1>Investigação <span class="green">Cibernética</span></h1>
+        <p>
+          A empresa fictícia <strong>TechNova Solutions</strong> sofreu um vazamento de dados durante a madrugada.
+          Sua equipe foi chamada para investigar o caso e descobrir quem causou o incidente, qual ataque foi usado e qual sistema foi comprometido.
+        </p>
+        <div class="panel">
+          <h3>Identificação da equipe</h3>
+          <input id="teamName" class="input" placeholder="Digite o nome da equipe" />
+          <button class="btn" onclick="startGame()">Iniciar investigação</button>
+          <p class="muted" style="margin-top:12px;">Dica: analise todas as pistas antes de fazer a acusação final.</p>
+        </div>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-line">root@technova:~$ iniciando protocolo de resposta a incidente...</div>
+        <div class="terminal-line">[ALERTA] Dados de clientes acessados fora do horário comercial.</div>
+        <div class="terminal-line">[ALERTA] Login externo detectado às 22:43.</div>
+        <div class="terminal-line">[INFO] Equipe de investigação solicitada.</div>
+        <div class="terminal-line">[STATUS] Caso em aberto.</div>
+        <div class="terminal-line">[MISSÃO] Identificar suspeito, ataque e sistema comprometido.</div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="dashboard">
+      <aside class="panel sidebar">
+        <h3>Painel da Investigação</h3>
+        <p class="muted">Equipe: <span id="teamLabel">---</span></p>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('suspects')">Suspeitos <span id="dot-suspects" class="status-dot"></span></button>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('email')">Desafio 1: E-mail <span id="dot-email" class="status-dot"></span></button>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('logs')">Desafio 2: Logs <span id="dot-logs" class="status-dot"></span></button>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('messages')">Desafio 3: Mensagens <span id="dot-messages" class="status-dot"></span></button>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('systems')">Desafio 4: Sistemas <span id="dot-systems" class="status-dot"></span></button>
+        <button class="btn btn-secondary nav-btn" onclick="showSection('elimination')">Desafio 5: Hipóteses <span id="dot-elimination" class="status-dot"></span></button>
+        <button class="btn btn-danger nav-btn" onclick="showSection('accusation')">Acusação Final <span>⏎</span></button>
+      </aside>
+
+      <section class="panel" id="content"></section>
+    </section>
+  </main>
+
+  <script>
+    const correctCase = {
+      suspect: "Fernanda — Gerente Financeira",
+      attack: "Phishing",
+      system: "Banco de Dados de Clientes"
+    };
+
+    const state = {
+      team: "",
+      score: 0,
+      solved: {
+        suspects: false,
+        email: false,
+        logs: false,
+        messages: false,
+        systems: false,
+        elimination: false
+      },
+      answered: {}
+    };
+
+    const suspects = [
+      ["Carlos — Analista de TI", "Tem acesso aos servidores e costuma realizar manutenções fora do horário."],
+      ["Marina — Assistente de RH", "Lida com dados pessoais e recebe muitos e-mails externos."],
+      ["Rafael — Estagiário de Suporte", "Tem acesso limitado, mas já recebeu alerta por usar senhas fracas."],
+      ["Fernanda — Gerente Financeira", "Acessa dados sensíveis e recebeu um e-mail suspeito recentemente."],
+      ["Lucas — Ex-funcionário", "Saiu da empresa insatisfeito e ainda pode ter acessos antigos."],
+      ["Patrícia — Coordenadora Comercial", "Trabalha com planilhas de clientes e sistemas online."],
+    ];
+
+    const attacks = ["Phishing", "Malware", "Ransomware", "Roubo de Senha", "Engenharia Social", "Invasão pela Rede Wi-Fi"];
+    const systems = ["Banco de Dados de Clientes", "Sistema Financeiro", "E-mail Corporativo", "Servidor de Arquivos", "Rede Wi-Fi Interna", "Painel Administrativo"];
+
+    function startGame() {
+      const name = document.getElementById('teamName').value.trim();
+      state.team = name || "Equipe sem nome";
+      document.getElementById('teamLabel').innerText = state.team;
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').style.display = 'grid';
+      showSection('suspects');
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('score').innerText = state.score;
+      const doneCount = Object.values(state.solved).filter(Boolean).length;
+      document.getElementById('progressBar').style.width = `${(doneCount / 6) * 100}%`;
+      Object.keys(state.solved).forEach(key => {
+        const dot = document.getElementById(`dot-${key}`);
+        if (dot && state.solved[key]) dot.classList.add('done');
+      });
+    }
+
+    function addScore(points) {
+      state.score += points;
+      updateUI();
+    }
+
+    function markSolved(section) {
+      if (!state.solved[section]) {
+        state.solved[section] = true;
+        addScore(10);
+      }
+    }
+
+    function showSection(section) {
+      const content = document.getElementById('content');
+
+      if (section === 'suspects') {
+        content.innerHTML = `
+          <h2>Suspeitos do Caso</h2>
+          <p>Analise os perfis. Nem todo mundo é culpado, mas todo detalhe pode ajudar a eliminar possibilidades.</p>
+          <div class="cards-grid">
+            ${suspects.map(s => `<div class="card"><strong>${s[0]}</strong><p>${s[1]}</p></div>`).join('')}
+          </div>
+          <button class="btn" onclick="markSolved('suspects')">Marcar perfis como analisados</button>
+        `;
+      }
+
+      if (section === 'email') {
+        content.innerHTML = `
+          <h2>Desafio 1 — E-mail Suspeito</h2>
+          <p>Três e-mails foram encontrados na caixa de entrada dos funcionários. Qual deles tem mais sinais de phishing?</p>
+          <div class="evidence-list">
+            <div class="evidence">A) Assunto: Reunião semanal<br>Remetente: diretoria@technova.com<br>Mensagem: Confirmamos a reunião de sexta-feira às 10h.</div>
+            <div class="evidence">B) Assunto: Atualização urgente de senha<br>Remetente: suporte-technova@seguranca-login.net<br>Mensagem: Clique no link e confirme sua senha em até 30 minutos para evitar bloqueio.</div>
+            <div class="evidence">C) Assunto: Relatório mensal<br>Remetente: financeiro@technova.com<br>Mensagem: Segue relatório do mês para conferência interna.</div>
+          </div>
+          ${answerButtons('email', 'B', ['A', 'B', 'C'], 'Pista liberada: o ataque começou por meio de um e-mail falso enviado a um funcionário.')}
+        `;
+      }
+
+      if (section === 'logs') {
+        content.innerHTML = `
+          <h2>Desafio 2 — Logs de Acesso</h2>
+          <p>Analise os registros abaixo e identifique o acesso mais suspeito.</p>
+          <div class="evidence-list">
+            <div class="evidence">08:10 — Marina — Sistema RH — Acesso interno autorizado</div>
+            <div class="evidence">10:35 — Carlos — Servidor de Arquivos — Manutenção registrada</div>
+            <div class="evidence">14:20 — Patrícia — Painel Comercial — Acesso normal</div>
+            <div class="evidence">22:43 — Fernanda — Banco de Dados de Clientes — Login externo</div>
+            <div class="evidence">22:47 — Download de relatório completo de clientes</div>
+          </div>
+          ${answerButtons('logs', '22:43', ['08:10', '10:35', '14:20', '22:43'], 'Pista liberada: o acesso suspeito usou uma conta do setor financeiro.')}
+        `;
+      }
+
+      if (section === 'messages') {
+        content.innerHTML = `
+          <h2>Desafio 3 — Mensagens Internas</h2>
+          <p>Uma conversa interna chamou atenção da equipe de segurança.</p>
+          <div class="evidence-list">
+            <div class="evidence">Fernanda: Pessoal, recebi um e-mail pedindo atualização urgente da senha do sistema. Alguém mais recebeu?</div>
+            <div class="evidence">Carlos: Não recebi nada. Confere o remetente antes de clicar.</div>
+            <div class="evidence">Fernanda: Acho que já cliquei. A tela pediu meu login novamente.</div>
+          </div>
+          ${answerButtons('messages', 'Credenciais informadas em link falso', ['Senha fraca descoberta por tentativa', 'Credenciais informadas em link falso', 'Invasão física no servidor', 'Falha no roteador Wi-Fi'], 'Pista liberada: a conta comprometida pertence a alguém que informou login e senha em uma página falsa.')}
+        `;
+      }
+
+      if (section === 'systems') {
+        content.innerHTML = `
+          <h2>Desafio 4 — Sistemas Corporativos</h2>
+          <p>Confira o status dos sistemas após o incidente.</p>
+          <div class="evidence-list">
+            <div class="evidence">Servidor de Arquivos: sem alteração crítica.</div>
+            <div class="evidence">E-mail Corporativo: funcionamento normal após o envio suspeito.</div>
+            <div class="evidence">Rede Wi-Fi Interna: nenhum dispositivo desconhecido conectado.</div>
+            <div class="evidence">Banco de Dados de Clientes: download completo realizado às 22:47.</div>
+          </div>
+          ${answerButtons('systems', 'Banco de Dados de Clientes', systems, 'Pista liberada: o sistema comprometido foi o Banco de Dados de Clientes.')}
+        `;
+      }
+
+      if (section === 'elimination') {
+        content.innerHTML = `
+          <h2>Desafio 5 — Eliminação de Hipóteses</h2>
+          <p>Alguns fatos ajudam a descartar ataques. Qual hipótese deve ser descartada com base na evidência abaixo?</p>
+          <div class="clue warning">
+            Evidência: nenhum arquivo foi criptografado e não apareceu mensagem de resgate.
+          </div>
+          ${answerButtons('elimination', 'Ransomware', attacks, 'Pista liberada: ransomware foi descartado. O caso está mais ligado a roubo de credenciais por phishing.')}
+        `;
+      }
+
+      if (section === 'accusation') {
+        content.innerHTML = `
+          <h2>Acusação Final</h2>
+          <p>Agora é a hora de cruzar as pistas. Escolha a combinação que sua equipe acredita ser correta.</p>
+          <div class="select-row">
+            <div>
+              <p><strong>Suspeito</strong></p>
+              <select id="finalSuspect">${suspects.map(s => `<option>${s[0]}</option>`).join('')}</select>
+            </div>
+            <div>
+              <p><strong>Ataque</strong></p>
+              <select id="finalAttack">${attacks.map(a => `<option>${a}</option>`).join('')}</select>
+            </div>
+            <div>
+              <p><strong>Sistema</strong></p>
+              <select id="finalSystem">${systems.map(s => `<option>${s}</option>`).join('')}</select>
+            </div>
+          </div>
+          <button class="btn btn-danger" onclick="submitAccusation()">Enviar acusação</button>
+          <div id="finalResult"></div>
+        `;
+      }
+    }
+
+    function answerButtons(section, correct, options, clue) {
+      if (state.answered[section]) {
+        return `<div class="clue">${clue}</div><p class="muted">Desafio já respondido.</p>`;
+      }
+
+      return `
+        <div>
+          ${options.map(opt => `<button class="option" onclick="checkAnswer('${section}', '${escapeText(opt)}', '${escapeText(correct)}', this, '${escapeText(clue)}')">${opt}</button>`).join('')}
+        </div>
+        <div id="feedback-${section}"></div>
+      `;
+    }
+
+    function escapeText(text) {
+      return String(text).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+    }
+
+    function checkAnswer(section, selected, correct, btn, clue) {
+      if (state.answered[section]) return;
+      state.answered[section] = true;
+
+      const buttons = btn.parentElement.querySelectorAll('.option');
+      buttons.forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btn.classList.add('correct');
+        markSolved(section);
+        document.getElementById(`feedback-${section}`).innerHTML = `<div class="clue"><strong>Resposta correta.</strong><br>${clue}</div>`;
+      } else {
+        btn.classList.add('wrong');
+        addScore(-5);
+        document.getElementById(`feedback-${section}`).innerHTML = `<div class="clue warning"><strong>Resposta errada.</strong><br>Vocês perderam 5 pontos. Ainda assim, registrem a evidência e sigam investigando.</div>`;
+      }
+    }
+
+    function submitAccusation() {
+      const suspect = document.getElementById('finalSuspect').value;
+      const attack = document.getElementById('finalAttack').value;
+      const system = document.getElementById('finalSystem').value;
+      const result = document.getElementById('finalResult');
+
+      const suspectOk = suspect === correctCase.suspect;
+      const attackOk = attack === correctCase.attack;
+      const systemOk = system === correctCase.system;
+
+      let points = 0;
+      if (suspectOk) points += 30;
+      if (attackOk) points += 30;
+      if (systemOk) points += 30;
+      if (suspectOk && attackOk && systemOk) points += 20;
+      if (!suspectOk && !attackOk && !systemOk) points -= 20;
+
+      addScore(points);
+
+      if (suspectOk && attackOk && systemOk) {
+        result.innerHTML = `
+          <div class="result">
+            <h3 class="green">Caso resolvido.</h3>
+            <p>A equipe <strong>${state.team}</strong> identificou corretamente o incidente.</p>
+            <p><strong>Suspeita:</strong> ${correctCase.suspect}</p>
+            <p><strong>Ataque:</strong> ${correctCase.attack}</p>
+            <p><strong>Sistema comprometido:</strong> ${correctCase.system}</p>
+            <p class="green"><strong>Bônus de conclusão aplicado.</strong></p>
+          </div>
+        `;
+      } else {
+        result.innerHTML = `
+          <div class="result">
+            <h3 class="danger">Investigação incompleta.</h3>
+            <p>Alguma evidência foi interpretada errado. Pontuação parcial aplicada.</p>
+            <p><strong>Suspeito correto?</strong> ${suspectOk ? 'Sim' : 'Não'}</p>
+            <p><strong>Ataque correto?</strong> ${attackOk ? 'Sim' : 'Não'}</p>
+            <p><strong>Sistema correto?</strong> ${systemOk ? 'Sim' : 'Não'}</p>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
